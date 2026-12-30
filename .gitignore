@@ -1,0 +1,9 @@
+__pycache__/
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+.venv/
+.env
+*.tmp
+*.gif
+.DS_Store
