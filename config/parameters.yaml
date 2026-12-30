@@ -1,0 +1,12 @@
+# Agreed values. Meanings and conventions: see docs/notation.md
+L: 3
+system: 0            # S = q0, E = {q1, q2}
+theta0: 0.0          # |000>: theta0 = phi0 = 0
+phi0: 0.0
+steps: 20
+shots: 4000          # per measurement axis
+direction_cutoff: 0.1
+
+qkt:
+  alpha: 1.5707963267948966   # pi/2
+  kappas: [0.5, 2.5]          # weak and strong twist
