@@ -3,7 +3,7 @@ from pathlib import Path
 
 import yaml
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[1]
 
 
 def load_config(path=REPO / "config" / "parameters.yaml"):
