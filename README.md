@@ -17,19 +17,24 @@ entanglement spreads its members apart, while noise shortens them.
 
 The results are for noise models, not for device runs.
 
-## Install
+## Use in Colab
 
-    pip install -e ".[dev,ionq]"
-    pytest
+Open `QKT.ipynb` in Colab and run the cells from the top. The first cell clones the repo
+and installs everything. After that:
 
-## Reproduce
+    from src import QKT, backends, exact_trajectory, metrics, plotting
 
-Run `notebooks/01_qkt.ipynb`. It reads saved raw counts from `data/` and creates the
-ideal ones locally if they are missing.
+To submit the Forte-1 runs, store your key as a Colab secret named `IONQ_API_KEY` (never in
+the repo or in a cell) and follow section 5 of the notebook. Results are saved to Google
+Drive, and an interrupted run continues where it stopped.
 
-To submit the Forte-1 runs, set `IONQ_API_KEY` in your environment (never in the repo)
-and set `SUBMIT_IONQ = True` in the notebook. That is 60 circuits for each κ. An
-interrupted run continues where it stopped.
+## Use on your own computer
+
+    git clone https://github.com/Kommmi/Qunitary.git
+    cd Qunitary
+    pip install -r requirements.txt
+
+Then start Jupyter in the `Qunitary` folder and skip the first cell of the notebook.
 
 ## Layout
 
@@ -42,7 +47,8 @@ interrupted run continues where it stopped.
         backends.py            run, save and load
         metrics.py             Λ, D, Γ, Γ_dir, η, Γ_agg
         plotting.py            figures and GIFs
-    QKT.ipynb
+    QKT.ipynb                  how to use the functions; kicked top results
+
 ## Notes
 
 - IonQ changed its Forte noise model in September 2025 and compiles circuits before

@@ -1,21 +1,16 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "projected-ensembles"
+name = "qunitary"
 version = "0.1.0"
 description = "Projected ensembles as a probe of noise in small quantum simulations"
 requires-python = ">=3.10"
-dependencies = ["numpy", "scipy", "matplotlib", "pyyaml", "qiskit>=1.0", "qiskit-aer", "pylatexenc", "imageio"]
+dynamic = ["dependencies"]
 
-[project.optional-dependencies]
-ionq = ["qiskit-ionq"]
-dev = ["pytest", "jupyter"]
+[tool.setuptools]
+packages = ["src"]
 
-[tool.setuptools.packages.find]
-where = ["src"]
-
-[tool.pytest.ini_options]
-pythonpath = ["src"]
-testpaths = ["tests"]
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}

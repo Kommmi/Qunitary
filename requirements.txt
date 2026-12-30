@@ -1,0 +1,9 @@
+numpy
+scipy
+matplotlib
+pyyaml
+imageio
+qiskit>=1.0
+qiskit-aer
+qiskit-ionq
+pylatexenc
