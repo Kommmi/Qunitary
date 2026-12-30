@@ -35,15 +35,14 @@ interrupted run continues where it stopped.
 
     config/parameters.yaml     agreed parameter values
     docs/notation.md           symbols and definitions
-    src/projected_ensembles/
+    src/
         models.py              exact evolution and circuits
         ensembles.py           projected ensembles, exact ensemble of a state
         tomography.py          measurement circuits, counts to ensembles
         backends.py            run, save and load
         metrics.py             Λ, D, Γ, Γ_dir, η, Γ_agg
         plotting.py            figures and GIFs
-    notebooks/  data/  figures/  tests/
-
+    QKT.ipynb
 ## Notes
 
 - IonQ changed its Forte noise model in September 2025 and compiles circuits before
