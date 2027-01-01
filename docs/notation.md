@@ -8,7 +8,7 @@ anything obtained from a circuit run (ideal, Forte or IBM). Agreed values are in
 
 - U = exp[−i(κ/L) J_z²] exp[−iα J_y], with J_a = ½ Σᵢ σᵢᵃ
 - Circuit step: R_Y(α) on every qubit, then R_ZZ(κ/L) on every pair. This is exact.
-- Initial state |θ₀, φ₀⟩ on every qubit; the default is |000⟩.
+- Initial state |θ₀, φ₀⟩ on every qubit; the default is θ₀ = φ₀ = π/2 (along +y).
 
 ## Projected ensemble
 
