@@ -19,13 +19,13 @@ The results are for noise models, not for device runs.
 
 ## Use in Colab
 
-Open `QKT.ipynb` in Colab and run the cells from the top. The first cell clones the repo
+Open `QuantumKickedTop.ipynb` in Colab and run the cells from the top. The first cell clones the repo
 and installs everything. After that:
 
     from src import QKT, backends, exact_trajectory, metrics, plotting
 
 To submit the Forte-1 runs, store your key as a Colab secret named `IONQ_API_KEY` (never in
-the repo or in a cell) and follow section 5 of the notebook. Results are saved to Google
+the repo or in a cell) and follow section 4 of the notebook. Results are saved to Google
 Drive, and an interrupted run continues where it stopped.
 
 ## Use on your own computer
@@ -47,7 +47,7 @@ Then start Jupyter in the `Qunitary` folder and skip the first cell of the noteb
         backends.py            run, save and load
         metrics.py             Λ, D, Γ, Γ_dir, η, Γ_agg
         plotting.py            figures and GIFs
-    QKT.ipynb                  how to use the functions; kicked top results
+    QuantumKickedTop.ipynb     kicked top: protocol, runs and metrics
 
 ## Notes
 

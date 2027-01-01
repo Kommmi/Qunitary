@@ -1,6 +1,7 @@
 numpy
 scipy
 matplotlib
+pandas
 pyyaml
 imageio
 qiskit>=1.0
