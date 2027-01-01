@@ -48,8 +48,8 @@ class QKT:
     kappa: float
     alpha: float = np.pi / 2
     L: int = 3
-    theta0: float = 0.0
-    phi0: float = 0.0
+    theta0: float = np.pi / 2  # spin coherent state along +y
+    phi0: float = np.pi / 2
 
     name = "qkt"
 

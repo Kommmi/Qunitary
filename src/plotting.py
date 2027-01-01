@@ -184,20 +184,36 @@ def plot_ensemble_sphere(trajectories, step, n_past=None, stems=False, elev=20, 
 
 # --- grids: one row per model or run, one column per kick ---------------------
 
-def _check_grid(rows):
-    kicks = [list(row) for row in rows.values()]
-    if any(k != kicks[0] for k in kicks):
-        raise ValueError("Every row needs the same kicks.")
-    return kicks[0]
+def _grid_kicks(rows, kicks):
+    if kicks is None:
+        kicks = sorted(next(iter(rows.values())))
+    for label, row in rows.items():
+        absent = [n for n in kicks if n not in row]
+        if absent:
+            raise ValueError(f"{label!r} has no ensemble for kicks {absent}")
+    return list(kicks)
 
 
-def plot_snapshots_sphere(rows, title=None, elev=20, azim=35):
-    """Bloch vectors r_j at chosen kicks. rows = {row label: {kick: ensemble}}.
+def _trail(row, n, n_past):
+    """Earlier kicks to draw behind kick n, oldest first."""
+    return [m for m in sorted(row) if m < n and (n_past is None or m >= n - n_past)]
 
-    A line joins each member to the centre, so members that noise has
-    shortened are easy to see. Points at the back are faint.
+
+def _trail_alpha(k, count):
+    """Older kicks are fainter."""
+    return 0.15 + 0.35 * (k + 1) / count
+
+
+def plot_snapshots_sphere(rows, kicks=None, title=None, n_past=None, elev=20, azim=35):
+    """Bloch vectors r_j at chosen kicks, with the earlier ensembles as a trail.
+
+    rows = {row label: {kick: ensemble}}. The trail uses every earlier kick in
+    the row, so pass all kicks and choose the columns with `kicks`. The current
+    members have a black outline and a line to the centre; the trail is small,
+    without an outline, and fainter for older kicks. n_past limits the trail to
+    that many kicks (0 for none).
     """
-    kicks = _check_grid(rows)
+    kicks = _grid_kicks(rows, kicks)
     fig = plt.figure(figsize=(3.1 * len(kicks), 3.0 * len(rows)))
     e, a = np.deg2rad([elev, azim])
     view = np.array([np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)])
@@ -209,13 +225,18 @@ def plot_snapshots_sphere(rows, title=None, elev=20, azim=35):
             axes.append(ax)
             draw_bloch_sphere(ax, elev, azim)
             ax.set_box_aspect((1, 1, 1), zoom=1.25)
+            past = _trail(row, n, n_past)
+            for q, m in enumerate(past):
+                ax.scatter(*row[m].r.T, c=row[m].p, cmap=PINK_RED, norm=NORM, s=12,
+                           linewidths=0, alpha=_trail_alpha(q, len(past)),
+                           depthshade=False, zorder=2)
             ens = row[n]
             for r, p, front in zip(ens.r, ens.p, ens.r @ view >= 0):
                 color, alpha = PINK_RED(NORM(p)), 1.0 if front else 0.45
                 ax.plot(*np.stack([np.zeros(3), r]).T, color=color, lw=1.2,
                         alpha=0.6 * alpha, zorder=3)
-                ax.scatter(*r, color=color, s=38, edgecolors="black", linewidths=0.5,
-                           alpha=alpha, depthshade=False, zorder=4 if front else 3)
+                ax.scatter(*r, color=color, s=38, edgecolors="black", linewidths=0.8,
+                           alpha=alpha, depthshade=False, zorder=5 if front else 4)
             if i == 0:
                 ax.set_title(f"kick {n}")
             if k == 0:
@@ -228,29 +249,38 @@ def plot_snapshots_sphere(rows, title=None, elev=20, azim=35):
     return fig
 
 
-def plot_snapshots_angles(rows, title=None, pole=0.1):
-    """Directions (theta_j, phi_j) at chosen kicks. rows = {row label: {kick: ensemble}}.
+def plot_snapshots_angles(rows, kicks=None, title=None, n_past=None, pole=0.1):
+    """Directions (theta_j, phi_j) at chosen kicks, with the earlier ensembles as a trail.
 
-    phi has no meaning at the poles and is mostly shot noise close to them, so
-    members within `pole` radians of a pole are drawn as a horizontal bar.
+    Takes the same rows, kicks and n_past as plot_snapshots_sphere. phi has no
+    meaning at the poles and is mostly shot noise close to them, so members
+    within `pole` radians of a pole are drawn as a horizontal bar.
     """
-    kicks = _check_grid(rows)
+    kicks = _grid_kicks(rows, kicks)
     fig, axes = plt.subplots(len(rows), len(kicks), squeeze=False, sharex=True, sharey=True,
                              figsize=(3.1 * len(kicks), 2.7 * len(rows)),
                              layout="constrained")
+
+    def draw(ax, ens, current, alpha):
+        theta, phi = ens.angles
+        phi = np.where(2 * np.pi - phi < 1e-6, 0, phi)  # rounding just below 0
+        at_pole = np.minimum(theta, np.pi - theta) < pole
+        for t, p in zip(theta[at_pole], ens.p[at_pole]):
+            ax.plot([0, 2 * np.pi], [t, t], color=PINK_RED(NORM(p)), lw=4 if current else 1.5,
+                    alpha=0.8 * alpha, solid_capstyle="butt", zorder=3 if current else 2)
+        ax.scatter(phi[~at_pole], theta[~at_pole], c=ens.p[~at_pole], cmap=PINK_RED, norm=NORM,
+                   s=75 if current else 22, alpha=alpha, clip_on=False,
+                   edgecolors="black" if current else "none", linewidths=0.8,
+                   zorder=4 if current else 2)
+
     for i, (label, row) in enumerate(rows.items()):
         for ax, n in zip(axes[i], kicks):
             _format_angles(ax)
             ax.set(ylim=(-0.15, np.pi + 0.15), xlabel=r"$\phi$" if i == len(rows) - 1 else "")
-            theta, phi = row[n].angles
-            phi = np.where(2 * np.pi - phi < 1e-6, 0, phi)  # rounding just below 0
-            at_pole = np.minimum(theta, np.pi - theta) < pole
-            for t, p in zip(theta[at_pole], row[n].p[at_pole]):
-                ax.plot([0, 2 * np.pi], [t, t], color=PINK_RED(NORM(p)), lw=4, alpha=0.8,
-                        solid_capstyle="butt")
-            ax.scatter(phi[~at_pole], theta[~at_pole], c=row[n].p[~at_pole], cmap=PINK_RED,
-                       norm=NORM, s=70, edgecolors="black", linewidths=0.5, clip_on=False,
-                       zorder=3)
+            past = _trail(row, n, n_past)
+            for q, m in enumerate(past):
+                draw(ax, row[m], False, _trail_alpha(q, len(past)))
+            draw(ax, row[n], True, 1.0)
             if i == 0:
                 ax.set_title(f"kick {n}")
         axes[i, 0].set_ylabel(f"{label}\n" + r"$\theta$")
