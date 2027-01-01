@@ -86,3 +86,8 @@ def exact_ensemble(state, system=0, cutoff=1e-12):
 def exact_trajectory(model, steps):
     """Exact ensembles for n = 1, ..., steps. Entry [n - 1] is step n."""
     return [exact_ensemble(model.exact_state(n)) for n in range(1, steps + 1)]
+
+
+def exact_snapshots(model, kicks):
+    """{n: exact ensemble} at the chosen kicks. Kick 0 is the initial state."""
+    return {n: exact_ensemble(model.exact_state(n)) for n in kicks}

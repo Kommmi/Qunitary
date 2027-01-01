@@ -42,11 +42,11 @@ def _read(model, run, shots, data_dir):
 
 
 def has_run(model, run, steps, shots, data_dir=DATA_DIR):
-    """True if steps 1 to `steps` are all saved."""
+    """True if the initial state (step 0) and steps 1 to `steps` are all saved."""
     if not run_path(model, run, shots, data_dir).exists():
         return False
     saved = _read(model, run, shots, data_dir)["steps"]
-    return all(str(n) in saved for n in range(1, steps + 1))
+    return all(str(n) in saved for n in range(steps + 1))
 
 
 def load_trajectory(model, run, steps, shots, data_dir=DATA_DIR):
@@ -55,17 +55,23 @@ def load_trajectory(model, run, steps, shots, data_dir=DATA_DIR):
     return [ensemble_from_counts(saved[str(n)]["counts"], model.L) for n in range(1, steps + 1)]
 
 
+def load_snapshots(model, run, kicks, shots, data_dir=DATA_DIR):
+    """{n: ensemble} at the chosen kicks, from saved counts. Kick 0 is the initial state."""
+    saved = _read(model, run, shots, data_dir)["steps"]
+    return {n: ensemble_from_counts(saved[str(n)]["counts"], model.L) for n in kicks}
+
+
 # --- ideal: finite shots, no noise --------------------------------------------
 
 def run_ideal(model, steps, shots, seed=1234, data_dir=DATA_DIR):
-    """Noiseless shots on the local Aer simulator."""
+    """Noiseless shots on the local Aer simulator, for steps 0 (initial state) to `steps`."""
     from qiskit import transpile
     from qiskit_aer import AerSimulator
 
     simulator = AerSimulator(method="statevector")
     record = _new_record(model, "ideal", shots, backend="AerSimulator", seed=seed,
                          date=datetime.now(timezone.utc).isoformat())
-    for n in range(1, steps + 1):
+    for n in range(steps + 1):
         circuits = tomography_circuits(model, n)
         compiled = transpile([circuits[a] for a in AXES], simulator, optimization_level=0)
         result = simulator.run(compiled, shots=shots, seed_simulator=seed + n).result()
@@ -87,16 +93,16 @@ def ionq_simulator():
 
 
 def run_ionq(model, steps, shots, backend, noise_model="forte-1", data_dir=DATA_DIR):
-    """Submit 3 circuits per step to IonQ and save after every step.
+    """Submit 3 circuits per step to IonQ, for steps 0 (initial state) to `steps`.
 
-    Steps already in the file are skipped, so an interrupted run can be repeated
-    without submitting them again. The date is stored with each step because
-    IonQ updates its noise models.
+    Saves after every step. Steps already in the file are skipped, so an
+    interrupted run can be repeated without submitting them again. The date is
+    stored with each step because IonQ updates its noise models.
     """
     path = run_path(model, noise_model, shots, data_dir)
     record = (_read(model, noise_model, shots, data_dir) if path.exists()
               else _new_record(model, noise_model, shots, backend="ionq_simulator"))
-    for n in range(1, steps + 1):
+    for n in range(steps + 1):
         if str(n) in record["steps"]:
             continue
         circuits = tomography_circuits(model, n)

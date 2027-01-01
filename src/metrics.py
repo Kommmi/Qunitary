@@ -110,6 +110,14 @@ def reduced_state_infidelity(ens, exact):
     return float(1 - np.cos(bures_angle(ens.r_S, exact.r_S)[0, 0]) ** 2)
 
 
+def summarize(trajectory, exact, cutoff=0.1):
+    """Mean over the steps of every metric, plus Gamma_agg (one number per run)."""
+    table = metric_table(trajectory, exact, cutoff)
+    summary = {key: float(np.mean(values)) for key, values in table.items() if key != "n"}
+    summary["Gamma_agg"] = aggregate_direction_deviation(trajectory, exact, cutoff)
+    return summary
+
+
 def metric_table(trajectory, exact, cutoff=0.1):
     """All per-step metrics as a dictionary of arrays, for steps 1, 2, ..."""
     if len(trajectory) != len(exact):

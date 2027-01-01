@@ -28,6 +28,23 @@ def tomography_circuits(model, n, system=0):
     return {axis: tomography_circuit(base, axis, system) for axis in AXES}
 
 
+def protocol_circuit(model, n=1, axis="X", system=0):
+    """The full measurement circuit with its stages marked by labelled barriers.
+
+    For drawing only: the gates are those of tomography_circuit, but the
+    barriers would stop a compiler from merging gates across stages.
+    """
+    L = model.L
+    qc = QuantumCircuit(L, L)
+    qc.compose(model.circuit(0), inplace=True)
+    qc.barrier(label="initial state")
+    for k in range(1, n + 1):
+        model.append_step(qc)
+        qc.barrier(label=f"kick {k}")
+    qc.compose(tomography_circuit(QuantumCircuit(L), axis, system), inplace=True)
+    return qc
+
+
 def _joint(counts, L, system):
     """{environment outcome: [weight with S = 0, weight with S = 1]}"""
     joint = {}
